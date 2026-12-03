@@ -6,12 +6,16 @@ interface MetricCardProps {
   metric: MetricItem;
   className?: string;
   variant?: 'kpi' | 'tile' | 'row';
+  hideCharts?: boolean;
+  stackUnit?: boolean;
 }
 
 export function MetricCard({
   metric,
   className = '',
   variant = 'tile',
+  hideCharts = false,
+  stackUnit = false,
 }: MetricCardProps) {
   const isPurple = metric.accentTone === 'purple';
   const cardToneClass = isPurple ? 'expo-card-purple' : '';
@@ -32,12 +36,12 @@ export function MetricCard({
           </h3>
         </div>
 
-        {metric.lineSeries && metric.lineSeries.length > 0 ? (
+        {!hideCharts && metric.lineSeries && metric.lineSeries.length > 0 ? (
           <TransactionLineChart
             series={metric.lineSeries}
             title={metric.title}
           />
-        ) : metric.bars && metric.bars.length > 0 ? (
+        ) : !hideCharts && metric.bars && metric.bars.length > 0 ? (
           <>
             <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <p className="font-display text-[34px] sm:text-[42px] font-bold leading-none tabular-nums tracking-[-0.03em] text-white">
@@ -132,11 +136,17 @@ export function MetricCard({
             </ol>
           </>
         ) : (
-          <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+          <div
+            className={`mt-5 flex ${
+              stackUnit
+                ? 'flex-col items-start gap-1.5'
+                : 'flex-wrap items-baseline gap-x-3 gap-y-1.5'
+            }`}
+          >
             <p
               className={`font-display tabular-nums tracking-[-0.035em] text-white font-bold ${
                 variant === 'kpi'
-                  ? 'text-[46px] sm:text-[54px] xl:text-[60px] leading-[0.98]'
+                  ? 'text-[38px] sm:text-[42px] xl:text-[46px] leading-[1.02]'
                   : variant === 'row'
                     ? 'text-[42px] sm:text-[48px] xl:text-[54px] leading-none'
                     : 'text-[42px] sm:text-[50px] xl:text-[56px] leading-none'

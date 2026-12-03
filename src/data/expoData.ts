@@ -343,3 +343,123 @@ export function computeTimelinePositionPercent(minutesFromMidnight: number): num
   );
   return Math.round(((clamped - TIMELINE_START_MINUTES) / span) * 1000) / 10;
 }
+
+export interface SkillEvolutionItem {
+  id: string;
+  skill: string;
+  context: string;
+  prePaired: number;
+  postPaired: number;
+  deltaPaired: number;
+  preDisplay: string;
+  postDisplay: string;
+  deltaDisplay: string;
+}
+
+export const SKILL_SCALE_MIN = 3.5;
+export const SKILL_SCALE_MAX = 5.0;
+
+export const SKILL_EVOLUTION_PAIRED: readonly SkillEvolutionItem[] = [
+  {
+    id: 'insight-estrategico',
+    skill: 'Insight Estratégico',
+    context: 'Dado bruto → Insight',
+    prePaired: 3.74,
+    postPaired: 4.16,
+    deltaPaired: 0.42,
+    preDisplay: '3,74',
+    postDisplay: '4,16',
+    deltaDisplay: '+0,42',
+  },
+  {
+    id: 'portfolio-digital',
+    skill: 'Portfólio Digital',
+    context: 'Organização e apresentação',
+    prePaired: 3.84,
+    postPaired: 4.16,
+    deltaPaired: 0.32,
+    preDisplay: '3,84',
+    postDisplay: '4,16',
+    deltaDisplay: '+0,32',
+  },
+  {
+    id: 'posicionamento-teorico-fisico',
+    skill: 'Posicionamento Teórico → Físico',
+    context: 'Ativação/Estande',
+    prePaired: 3.79,
+    postPaired: 4.0,
+    deltaPaired: 0.21,
+    preDisplay: '3,79',
+    postDisplay: '4,00',
+    deltaDisplay: '+0,21',
+  },
+  {
+    id: 'precificacao-negociacao',
+    skill: 'Precificação e Negociação',
+    context: 'Defender valor',
+    prePaired: 3.95,
+    postPaired: 4.11,
+    deltaPaired: 0.16,
+    preDisplay: '3,95',
+    postDisplay: '4,11',
+    deltaDisplay: '+0,16',
+  },
+  {
+    id: 'colaboracao-multidisciplinar',
+    skill: 'Colaboração Multidisciplinar',
+    context: 'Trabalho em equipe',
+    prePaired: 4.26,
+    postPaired: 4.42,
+    deltaPaired: 0.16,
+    preDisplay: '4,26',
+    postDisplay: '4,42',
+    deltaDisplay: '+0,16',
+  },
+  {
+    id: 'lidar-com-objecoes',
+    skill: 'Lidar com Objeções',
+    context: 'Tempo real / sob pressão',
+    prePaired: 3.74,
+    postPaired: 3.89,
+    deltaPaired: 0.16,
+    preDisplay: '3,74',
+    postDisplay: '3,89',
+    deltaDisplay: '+0,16',
+  },
+  {
+    id: 'pitch-de-vendas',
+    skill: 'Pitch de Vendas',
+    context: 'Persuasivo em < 2 min',
+    prePaired: 3.89,
+    postPaired: 4.05,
+    deltaPaired: 0.16,
+    preDisplay: '3,89',
+    postDisplay: '4,05',
+    deltaDisplay: '+0,16',
+  },
+  {
+    id: 'atendimento-longa-duracao',
+    skill: 'Atendimento de Longa Duração',
+    context: 'Foco no evento',
+    prePaired: 4.42,
+    postPaired: 4.58,
+    deltaPaired: 0.16,
+    preDisplay: '4,42',
+    postDisplay: '4,58',
+    deltaDisplay: '+0,16',
+  },
+];
+
+export function computeSkillScaleX(
+  value: number,
+  trackStart: number,
+  trackWidth: number,
+  min = SKILL_SCALE_MIN,
+  max = SKILL_SCALE_MAX,
+): number {
+  const span = max - min;
+  if (span <= 0) return trackStart;
+  const clamped = Math.min(max, Math.max(min, value));
+  return trackStart + ((clamped - min) / span) * trackWidth;
+}
+

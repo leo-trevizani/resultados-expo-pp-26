@@ -125,3 +125,36 @@ test('timeline position helper clamps and scales milestones in chronological ord
     assert.equal(funIds.has(milestone.targetMetricId), true);
   }
 });
+
+test('paired skill evolution dataset contains 8 skills ordered from highest delta to lowest', async () => {
+  const {
+    SKILL_EVOLUTION_PAIRED,
+    SKILL_SCALE_MAX,
+    SKILL_SCALE_MIN,
+    computeSkillScaleX,
+  } = await import('./expoData');
+
+  assert.equal(SKILL_EVOLUTION_PAIRED.length, 8);
+  assert.equal(SKILL_EVOLUTION_PAIRED[0].skill, 'Insight Estratégico');
+  assert.equal(SKILL_EVOLUTION_PAIRED[0].prePaired, 3.74);
+  assert.equal(SKILL_EVOLUTION_PAIRED[0].postPaired, 4.16);
+  assert.equal(SKILL_EVOLUTION_PAIRED[0].deltaPaired, 0.42);
+  assert.equal(SKILL_EVOLUTION_PAIRED[7].skill, 'Atendimento de Longa Duração');
+  assert.equal(SKILL_EVOLUTION_PAIRED[7].postPaired, 4.58);
+
+  for (let i = 1; i < SKILL_EVOLUTION_PAIRED.length; i += 1) {
+    assert.ok(
+      SKILL_EVOLUTION_PAIRED[i - 1].deltaPaired >=
+        SKILL_EVOLUTION_PAIRED[i].deltaPaired,
+      'Paired skills must be sorted descending by paired delta',
+    );
+  }
+
+  for (const item of SKILL_EVOLUTION_PAIRED) {
+    assert.ok(item.postPaired > item.prePaired);
+    assert.ok(item.prePaired >= SKILL_SCALE_MIN && item.postPaired <= SKILL_SCALE_MAX);
+  }
+
+  assert.equal(computeSkillScaleX(SKILL_SCALE_MIN, 40, 540), 40);
+  assert.equal(computeSkillScaleX(SKILL_SCALE_MAX, 40, 540), 580);
+});
