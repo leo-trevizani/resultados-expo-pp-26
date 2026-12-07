@@ -47,13 +47,16 @@ const DRIFT_WALL_ITEMS: readonly DriftWallItem[] = Object.entries(
     };
   });
 
+const publicAsset = (relativePath: string) =>
+  `${import.meta.env.BASE_URL}${relativePath.replace(/^\/+/, '')}`;
+
 const AGENCY_ORBIT_IMAGES: OrbitImageInput[] = [
-  { src: './assets/aistudio/blend_cfc1748e.png', alt: 'Agência Blend', bgColor: '#FFFFFF' },
-  { src: './assets/aistudio/beehive_2da22d39.png', alt: 'Agência Beehive', bgColor: '#EC6236' },
-  { src: './assets/aistudio/memise_18bad15e.png', alt: 'Agência Memise', bgColor: '#FFFFFF' },
-  { src: './assets/aistudio/zeni_60b51d3a.png', alt: 'Agência ZeniLab', bgColor: '#FFFFFF' },
-  { src: './assets/aistudio/retina_5bf357d6.png', alt: 'Agência Retina', bgColor: '#FFFFFF' },
-  { src: './assets/aistudio/ethos_0a54f021.png', alt: 'Agência Ethos', bgColor: '#FFFFFF' },
+  { src: publicAsset('assets/aistudio/blend_cfc1748e.png'), alt: 'Agência Blend', bgColor: '#FFFFFF' },
+  { src: publicAsset('assets/aistudio/beehive_2da22d39.png'), alt: 'Agência Beehive', bgColor: '#EC6236' },
+  { src: publicAsset('assets/aistudio/memise_18bad15e.png'), alt: 'Agência Memise', bgColor: '#FFFFFF' },
+  { src: publicAsset('assets/aistudio/zeni_60b51d3a.png'), alt: 'Agência ZeniLab', bgColor: '#FFFFFF' },
+  { src: publicAsset('assets/aistudio/retina_5bf357d6.png'), alt: 'Agência Retina', bgColor: '#FFFFFF' },
+  { src: publicAsset('assets/aistudio/ethos_0a54f021.png'), alt: 'Agência Ethos', bgColor: '#FFFFFF' },
 ];
 
 export default function App() {
@@ -292,7 +295,7 @@ export default function App() {
                 pathWidth={1.5}
                 centerContent={
                   <img
-                    src="./assets/aistudio/image_f7f0da98.png"
+                    src={publicAsset('assets/aistudio/image_f7f0da98.png')}
                     alt="Logo Expo PP"
                     draggable={false}
                     className="pointer-events-none h-14 w-auto select-none object-contain drop-shadow-[0_12px_32px_rgba(242,125,38,0.28)] sm:h-20 md:h-24"
