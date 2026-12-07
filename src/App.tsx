@@ -31,7 +31,7 @@ const SLIDES: readonly SlideMeta[] = [
 ];
 
 const GALLERY_IMAGE_MODULES = import.meta.glob<string>(
-  './assets/images/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  './assets/images/Expo_PP_*.webp',
   { eager: true, import: 'default' },
 );
 
@@ -43,7 +43,7 @@ const DRIFT_WALL_ITEMS: readonly DriftWallItem[] = Object.entries(
     const filename = path.split('/').pop() ?? `Foto ${index + 1}`;
     return {
       image,
-      title: filename.replace(/\.[^.]+$/, ''),
+      title: filename.replace(/\.[^.]+$/, '').replace(/_/g, ' '),
     };
   });
 
