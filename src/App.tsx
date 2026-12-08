@@ -1,4 +1,4 @@
-import { Rocket } from 'lucide-react';
+import { QrCode, Rocket } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AcademicAwardSlide } from './components/AcademicAwardSlide';
 import { AgencyPodiumRanking } from './components/AgencyPodiumRanking';
@@ -6,6 +6,8 @@ import DriftWall, { type DriftWallItem } from './components/DriftWall';
 import { MetricCard } from './components/MetricCard';
 import OrbitImages, { type OrbitImageInput } from './components/OrbitImages';
 import { SkillEvolutionChart } from './components/SkillEvolutionChart';
+import { SlideReveal, getRevealClass } from './components/SlideReveal';
+import { SubtleConfetti } from './components/SubtleConfetti';
 import { WinnersPrizesSlide } from './components/WinnersPrizesSlide';
 import { WordCloud } from './components/WordCloud';
 import { BIG_NUMBERS } from './data/expoData';
@@ -27,7 +29,8 @@ const SLIDES: readonly SlideMeta[] = [
   { id: 'slide-ranking', numberLabel: '08', navLabel: 'Ranking' },
   { id: 'slide-premio-academico', numberLabel: '09', navLabel: 'Escolha Acadêmica' },
   { id: 'slide-premiacao', numberLabel: '10', navLabel: 'Premiação' },
-  { id: 'slide-encerramento', numberLabel: '11', navLabel: 'Encerramento' },
+  { id: 'slide-gut-marcas', numberLabel: '11', navLabel: 'GUT by Globant' },
+  { id: 'slide-encerramento', numberLabel: '12', navLabel: 'Encerramento' },
 ];
 
 const GALLERY_IMAGE_MODULES = import.meta.glob<string>(
@@ -82,6 +85,9 @@ const ACADEMIC_AWARD_SLIDE_INDEX = SLIDES.findIndex(
 export default function App() {
   const deckRef = useRef<HTMLDivElement>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [enteredSlides, setEnteredSlides] = useState<Record<number, boolean>>({
+    0: true,
+  });
   const [rankingRevealStep, setRankingRevealStep] = useState(0);
   const [academicWinnerRevealed, setAcademicWinnerRevealed] = useState(false);
 
@@ -105,9 +111,30 @@ export default function App() {
 
     const observer = new IntersectionObserver(
       (entries) => {
+        setEnteredSlides((prev) => {
+          let changed = false;
+          const next = { ...prev };
+          for (const entry of entries) {
+            const idx = SLIDES.findIndex((s) => s.id === entry.target.id);
+            if (idx === -1) continue;
+            if (!entry.isIntersecting) {
+              if (next[idx]) {
+                next[idx] = false;
+                changed = true;
+              }
+            } else if (entry.intersectionRatio >= 0.12) {
+              if (!next[idx]) {
+                next[idx] = true;
+                changed = true;
+              }
+            }
+          }
+          return changed ? next : prev;
+        });
+
         let bestEntry: IntersectionObserverEntry | null = null;
         for (const entry of entries) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
             if (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio) {
               bestEntry = entry;
             }
@@ -122,7 +149,8 @@ export default function App() {
       },
       {
         root: container,
-        threshold: [0.35, 0.6, 0.85],
+        rootMargin: '-2px 0px -2px 0px',
+        threshold: [0, 0.12, 0.35, 0.6, 0.85],
       },
     );
 
@@ -208,8 +236,13 @@ export default function App() {
     scrollToSlide,
   ]);
 
+  const isWinnerConfettiActive =
+    (activeSlideIndex === RANKING_SLIDE_INDEX && rankingRevealStep >= 3) ||
+    (activeSlideIndex === ACADEMIC_AWARD_SLIDE_INDEX && academicWinnerRevealed);
+
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#0F0A1F] text-white">
+      <SubtleConfetti active={isWinnerConfettiActive} />
       {/* Right-Edge Slide Progress Rail (Desktop) */}
       <aside
         aria-label="Progresso dos slides"
@@ -251,7 +284,9 @@ export default function App() {
           className="expo-slide expo-slide-cover-bg relative flex min-h-dvh w-full flex-col justify-between px-4 pt-12 pb-5 sm:px-8 lg:h-dvh lg:px-14"
         >
           <div className="z-10 my-auto flex flex-col items-center justify-center space-y-7 py-6 text-center">
-            <div className="relative flex h-28 w-28 items-center justify-center rounded-[30px] bg-gradient-to-tr from-[#F27D26] to-[#7C3AED] shadow-[0_24px_60px_-12px_rgba(242,125,38,0.28)] sm:h-36 sm:w-36 sm:rounded-[36px]">
+            <div
+              className={`relative flex h-28 w-28 items-center justify-center rounded-[30px] bg-gradient-to-tr from-[#F27D26] to-[#7C3AED] shadow-[0_24px_60px_-12px_rgba(242,125,38,0.28)] sm:h-36 sm:w-36 sm:rounded-[36px] ${getRevealClass(Boolean(enteredSlides[0]), 0)}`}
+            >
               <Rocket
                 className="h-14 w-14 stroke-[1.5] text-white sm:h-16 sm:w-16"
                 aria-hidden="true"
@@ -265,20 +300,26 @@ export default function App() {
             </div>
 
             <div className="space-y-4">
-              <h1 className="font-display bg-gradient-to-r from-white via-slate-100 to-[#F27D26] bg-clip-text text-6xl font-black leading-[0.95] tracking-tighter text-transparent sm:text-7xl md:text-8xl">
+              <h1
+                className={`font-display bg-gradient-to-r from-white via-slate-100 to-[#F27D26] bg-clip-text text-6xl font-black leading-[0.95] tracking-tighter text-transparent sm:text-7xl md:text-8xl ${getRevealClass(Boolean(enteredSlides[0]), 1)}`}
+              >
                 EXPO PP
               </h1>
               <div
                 aria-hidden="true"
-                className="mx-auto h-px w-24 bg-gradient-to-r from-transparent via-[#F27D26]/65 to-transparent"
+                className={`mx-auto h-px w-24 bg-gradient-to-r from-transparent via-[#F27D26]/65 to-transparent ${getRevealClass(Boolean(enteredSlides[0]), 2)}`}
               />
-              <p className="mx-auto max-w-xl text-base leading-relaxed text-[#D4CEE3] sm:text-lg md:text-xl">
+              <p
+                className={`mx-auto max-w-xl text-base leading-relaxed text-[#D4CEE3] sm:text-lg md:text-xl ${getRevealClass(Boolean(enteredSlides[0]), 2)}`}
+              >
                 Transformando a produção acadêmica em experiência de mercado através de economia digital.
               </p>
             </div>
           </div>
 
-          <footer className="z-10 mx-auto w-full max-w-[1160px] border-t border-[#251F35]/70 pt-3.5">
+          <footer
+            className={`z-10 mx-auto w-full max-w-[1160px] border-t border-[#251F35]/70 pt-3.5 ${getRevealClass(Boolean(enteredSlides[0]), 3)}`}
+          >
             <div className="flex w-full items-center justify-between gap-4 text-[11px] text-[#9B93B2] sm:text-xs">
               <span>Planejamento e Produção de Eventos</span>
               <span className="shrink-0">© Leo Trevizani</span>
@@ -293,19 +334,21 @@ export default function App() {
           className="expo-slide expo-slide-ambient-purple relative flex h-dvh min-h-dvh w-full flex-col justify-end gap-8 overflow-hidden px-4 pt-10 pb-0 sm:gap-10 sm:px-8 lg:px-14"
         >
           <div className="mx-auto w-full max-w-[1160px] text-center">
-            <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+            <h2
+              className={`expo-display-heading text-[28px] text-white sm:text-[38px] ${getRevealClass(Boolean(enteredSlides[1]), 0)}`}
+            >
               Aplicativo Expo PP 26
             </h2>
           </div>
 
           <div className="mx-auto -mb-10 flex w-full max-w-[1200px] items-end justify-center gap-3 sm:gap-6 lg:gap-10">
-            {EVENT_DYNAMICS_SCREENS.map((screen) => (
+            {EVENT_DYNAMICS_SCREENS.map((screen, index) => (
               <img
                 key={screen.src}
                 src={screen.src}
                 alt={screen.alt}
                 draggable={false}
-                className="h-auto max-h-[76dvh] min-w-0 w-auto max-w-[31%] select-none object-contain"
+                className={`h-auto max-h-[76dvh] min-w-0 w-auto max-w-[31%] select-none object-contain ${getRevealClass(Boolean(enteredSlides[1]), index + 1)}`}
               />
             ))}
           </div>
@@ -319,7 +362,9 @@ export default function App() {
         >
           <div className="mx-auto flex w-full max-w-[1160px] flex-col items-center">
             <div className="mb-4 w-full text-center">
-              <h2 className="expo-display-heading text-[26px] sm:text-[34px] text-white">
+              <h2
+                className={`expo-display-heading text-[26px] text-white sm:text-[34px] ${getRevealClass(Boolean(enteredSlides[2]), 0)}`}
+              >
                 6 agências movimentando a economia do evento
               </h2>
             </div>
@@ -396,24 +441,77 @@ export default function App() {
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-6">
-              <h2 className="expo-display-heading text-[28px] sm:text-[38px] text-white">
+              <h2
+                className={`expo-display-heading text-[28px] text-white sm:text-[38px] ${getRevealClass(Boolean(enteredSlides[4]), 0)}`}
+              >
                 O retrato geral das 269 operações válidas
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                'total-credits',
-                'total-transactions',
-                'unique-participants',
-                'avg-ticket',
-                'tx-per-minute',
-                'avg-spend-visitor',
-              ]
-                .map((id) => BIG_NUMBERS.find((m) => m.id === id)!)
-                .map((metric) => (
-                  <MetricCard key={metric.id} metric={metric} variant="kpi" />
-                ))}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_252px] lg:items-stretch">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  'total-credits',
+                  'total-transactions',
+                  'unique-participants',
+                  'avg-ticket',
+                  'tx-per-minute',
+                  'avg-spend-visitor',
+                ]
+                  .map((id) => BIG_NUMBERS.find((m) => m.id === id)!)
+                  .map((metric, index) => (
+                    <SlideReveal
+                      key={metric.id}
+                      active={Boolean(enteredSlides[4])}
+                      step={index + 1}
+                      className="h-full"
+                    >
+                      <MetricCard
+                        metric={metric}
+                        variant="kpi"
+                        className="h-full"
+                      />
+                    </SlideReveal>
+                  ))}
+              </div>
+
+              <SlideReveal
+                active={Boolean(enteredSlides[4])}
+                step={7}
+                className="h-full"
+              >
+                <aside
+                  aria-label="QR Code para acessar o restante dos dados"
+                  className="expo-card expo-card-purple flex h-full flex-col items-center justify-between gap-4 rounded-[16px] p-5 sm:flex-row sm:p-6 lg:flex-col"
+                >
+                  <div className="flex w-full flex-col gap-1.5 sm:w-auto lg:w-full">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#251F35] bg-[#0F0A1F] text-[#F27D26]">
+                        <QrCode className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <h3 className="text-[13px] font-bold leading-[1.35] text-[#E7E2F3] sm:text-[14px]">
+                        Restante dos dados
+                      </h3>
+                    </div>
+                    <p className="text-xs leading-snug text-[#9B93B2] lg:hidden">
+                      Aponte a câmera para ver a análise completa
+                    </p>
+                  </div>
+
+                  <div className="aspect-square w-40 shrink-0 rounded-[14px] bg-white p-2.5 lg:w-full lg:max-w-[192px]">
+                    <img
+                      src={publicAsset('assets/aistudio/image_2537271d.png')}
+                      alt="QR Code para acessar o restante dos dados da Expo PP"
+                      draggable={false}
+                      className="h-full w-full select-none object-contain"
+                    />
+                  </div>
+
+                  <p className="hidden text-center text-xs leading-snug text-[#9B93B2] lg:block">
+                    Aponte a câmera para ver a análise completa
+                  </p>
+                </aside>
+              </SlideReveal>
             </div>
           </div>
         </section>
@@ -426,12 +524,14 @@ export default function App() {
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-5 text-center sm:mb-7">
-              <h2 className="expo-display-heading mx-auto max-w-3xl text-[28px] text-white sm:text-[40px]">
+              <h2
+                className={`expo-display-heading mx-auto max-w-3xl text-[28px] text-white sm:text-[40px] ${getRevealClass(Boolean(enteredSlides[5]), 0)}`}
+              >
                 Qual estande teve maior destaque na sua opinião?
               </h2>
             </div>
 
-            <WordCloud />
+            <WordCloud entered={Boolean(enteredSlides[5])} />
           </div>
         </section>
 
@@ -443,12 +543,14 @@ export default function App() {
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-6">
-              <h2 className="expo-display-heading text-[26px] text-white sm:text-[36px]">
+              <h2
+                className={`expo-display-heading text-[26px] text-white sm:text-[36px] ${getRevealClass(Boolean(enteredSlides[6]), 0)}`}
+              >
                 Evolução da segurança dos alunos durante o evento
               </h2>
             </div>
 
-            <SkillEvolutionChart />
+            <SkillEvolutionChart entered={Boolean(enteredSlides[6])} />
           </div>
         </section>
 
@@ -460,7 +562,9 @@ export default function App() {
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-7 text-center sm:mb-9">
-              <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+              <h2
+                className={`expo-display-heading text-[28px] text-white sm:text-[38px] ${getRevealClass(Boolean(enteredSlides[7]), 0)}`}
+              >
                 Ranking das agências
               </h2>
             </div>
@@ -477,7 +581,9 @@ export default function App() {
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-7 sm:mb-9">
-              <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+              <h2
+                className={`expo-display-heading text-[28px] text-white sm:text-[38px] ${getRevealClass(Boolean(enteredSlides[8]), 0)}`}
+              >
                 Prêmio Escolha Acadêmica
               </h2>
             </div>
@@ -485,6 +591,7 @@ export default function App() {
             <AcademicAwardSlide
               logoSrc={publicAsset('assets/aistudio/retina_5bf357d6.png')}
               winnerRevealed={academicWinnerRevealed}
+              entered={Boolean(enteredSlides[8])}
             />
           </div>
         </section>
@@ -497,7 +604,9 @@ export default function App() {
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-7 sm:mb-9">
-              <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+              <h2
+                className={`expo-display-heading text-[28px] text-white sm:text-[38px] ${getRevealClass(Boolean(enteredSlides[9]), 0)}`}
+              >
                 Premiação dos ganhadores
               </h2>
             </div>
@@ -510,14 +619,31 @@ export default function App() {
                 retina: publicAsset('assets/aistudio/retina_5bf357d6.png'),
               }}
               gutLogoSrc={publicAsset('assets/aistudio/image_8e5c246b.png')}
+              entered={Boolean(enteredSlides[9])}
             />
           </div>
         </section>
 
-        {/* SLIDE 11: Encerramento */}
+        {/* SLIDE 11: Marcas GUT by Globant (Penúltimo) */}
+        <section
+          id="slide-gut-marcas"
+          aria-label="Slide 11: Marcas atendidas pela GUT by Globant"
+          className="expo-slide expo-slide-gut-bg flex min-h-dvh w-full items-center justify-center px-4 py-8 sm:px-8 lg:h-dvh lg:px-14"
+        >
+          <div className="relative z-10 mx-auto flex w-full max-w-[1280px] items-center justify-center">
+            <img
+              src={publicAsset('assets/aistudio/image_d5c8e584.png')}
+              alt="Marcas atendidas pela GUT by Globant"
+              draggable={false}
+              className={`h-auto max-h-[84dvh] w-full select-none object-contain ${getRevealClass(Boolean(enteredSlides[10]), 0)}`}
+            />
+          </div>
+        </section>
+
+        {/* SLIDE 12: Encerramento */}
         <section
           id="slide-encerramento"
-          aria-label="Slide 11: Encerramento Expo PP"
+          aria-label="Slide 12: Encerramento Expo PP"
           className="expo-slide expo-slide-cover-bg relative flex min-h-dvh w-full flex-col justify-between px-4 pt-12 pb-5 sm:px-8 lg:h-dvh lg:px-14"
         >
           <div className="z-10 my-auto flex flex-col items-center justify-center gap-8 py-6 text-center sm:gap-10">
@@ -525,10 +651,12 @@ export default function App() {
               src={publicAsset('assets/aistudio/image_f7f0da98.png')}
               alt="Logo Expo PP"
               draggable={false}
-              className="h-14 w-auto select-none object-contain drop-shadow-[0_12px_32px_rgba(242,125,38,0.24)] sm:h-20"
+              className={`h-14 w-auto select-none object-contain drop-shadow-[0_12px_32px_rgba(242,125,38,0.24)] sm:h-20 ${getRevealClass(Boolean(enteredSlides[11]), 0)}`}
             />
 
-            <div className="rounded-[24px] bg-white p-4 shadow-[0_24px_60px_-12px_rgba(242,125,38,0.22)] sm:p-5">
+            <div
+              className={`rounded-[24px] bg-white p-4 shadow-[0_24px_60px_-12px_rgba(242,125,38,0.22)] sm:p-5 ${getRevealClass(Boolean(enteredSlides[11]), 1)}`}
+            >
               <img
                 src={publicAsset('assets/aistudio/image_2537271d.png')}
                 alt="QR Code Expo PP"
@@ -538,7 +666,9 @@ export default function App() {
             </div>
           </div>
 
-          <footer className="z-10 mx-auto w-full max-w-[1160px] border-t border-[#251F35]/70 pt-3.5">
+          <footer
+            className={`z-10 mx-auto w-full max-w-[1160px] border-t border-[#251F35]/70 pt-3.5 ${getRevealClass(Boolean(enteredSlides[11]), 2)}`}
+          >
             <div className="flex w-full items-center justify-between gap-4 text-[11px] text-[#9B93B2] sm:text-xs">
               <span>Planejamento e Produção de Eventos</span>
               <span className="shrink-0">© Leo Trevizani</span>

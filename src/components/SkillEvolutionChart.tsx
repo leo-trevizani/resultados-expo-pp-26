@@ -7,8 +7,11 @@ import {
   type SkillEvolutionItem,
 } from '../data/expoData';
 
+import { getRevealClass } from './SlideReveal';
+
 interface SkillEvolutionChartProps {
   items?: readonly SkillEvolutionItem[];
+  entered?: boolean;
 }
 
 const SVG_WIDTH = 620;
@@ -29,12 +32,13 @@ const AXIS_TICKS = [
 
 export function SkillEvolutionChart({
   items = SKILL_EVOLUTION_PAIRED,
+  entered = true,
 }: SkillEvolutionChartProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const gradBaseId = useId().replace(/:/g, '');
 
   return (
-    <div className="expo-card rounded-[16px] p-4 sm:p-5">
+    <div className={`expo-card rounded-[16px] p-4 sm:p-5 ${getRevealClass(entered, 1)}`}>
 
       {/* Column Headers + Scale Axis (Desktop Aligned) */}
       <div className="mb-1.5 grid grid-cols-1 items-end gap-x-4 lg:grid-cols-[minmax(255px,295px)_1fr_82px]">
@@ -112,7 +116,7 @@ export function SkillEvolutionChart({
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setHoveredId(item.id)}
               onBlur={() => setHoveredId(null)}
-              className={`grid grid-cols-1 items-center gap-x-4 gap-y-1 rounded-[10px] px-2 py-1.5 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F27D26] lg:grid-cols-[minmax(255px,295px)_1fr_82px] ${
+              className={`grid grid-cols-1 items-center gap-x-4 gap-y-1 rounded-[10px] px-2 py-1.5 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F27D26] lg:grid-cols-[minmax(255px,295px)_1fr_82px] ${getRevealClass(entered, Math.min(7, index + 1))} ${
                 isHovered ? 'bg-[#221E30]/60' : ''
               } ${isDimmed ? 'opacity-40' : 'opacity-100'}`}
             >

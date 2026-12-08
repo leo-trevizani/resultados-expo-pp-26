@@ -1,4 +1,4 @@
-import { Award, Medal, Trophy } from 'lucide-react';
+import { Award, Trophy } from 'lucide-react';
 import { AGENCY_CREDITS_RANKING, type AgencyCreditRank } from '../data/expoData';
 
 interface PodiumStyleConfig {
@@ -30,7 +30,7 @@ const PODIUM_STYLES: Record<1 | 2 | 3, PodiumStyleConfig> = {
     rankColorClass: 'text-[#C4B5FD]',
     nameSizeClass: 'text-2xl sm:text-3xl',
     valueSizeClass: 'text-2xl sm:text-[32px]',
-    Icon: Medal,
+    Icon: Award,
   },
   3: {
     containerOrder: 'order-3 md:order-3',

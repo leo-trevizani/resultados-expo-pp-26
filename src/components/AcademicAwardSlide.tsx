@@ -1,8 +1,10 @@
 import { GraduationCap } from 'lucide-react';
+import { SlideReveal, getRevealClass } from './SlideReveal';
 
 export interface AcademicAwardSlideProps {
   logoSrc: string;
   winnerRevealed?: boolean;
+  entered?: boolean;
 }
 
 const AWARD_CRITERIA = [
@@ -27,6 +29,7 @@ const AWARD_CRITERIA = [
 export function AcademicAwardSlide({
   logoSrc,
   winnerRevealed = true,
+  entered = true,
 }: AcademicAwardSlideProps) {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
@@ -70,23 +73,29 @@ export function AcademicAwardSlide({
 
       {/* Critérios pelos quais se destacou */}
       <div className="flex flex-col justify-between gap-4 lg:col-span-7">
-        <p className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.6px] text-[#D4CEE3]">
+        <p
+          className={`font-mono-tech text-[11px] font-bold uppercase tracking-[0.6px] text-[#D4CEE3] ${getRevealClass(entered, 1)}`}
+        >
           Critérios de destaque
         </p>
 
         <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
-          {AWARD_CRITERIA.map((criterion) => (
-            <article
+          {AWARD_CRITERIA.map((criterion, index) => (
+            <SlideReveal
               key={criterion.number}
-              className="expo-card flex flex-col justify-between rounded-[16px] p-5 sm:p-6"
+              active={entered}
+              step={index + 2}
+              className="h-full"
             >
-              <span className="font-mono-tech text-xl font-bold leading-none tabular-nums text-[#F27D26]">
-                {criterion.number}
-              </span>
-              <p className="font-display mt-4 text-base font-medium leading-snug text-white sm:text-lg">
-                {criterion.text}
-              </p>
-            </article>
+              <article className="expo-card flex h-full flex-col justify-between rounded-[16px] p-5 sm:p-6">
+                <span className="font-mono-tech text-xl font-bold leading-none tabular-nums text-[#F27D26]">
+                  {criterion.number}
+                </span>
+                <p className="font-display mt-4 text-base font-medium leading-snug text-white sm:text-lg">
+                  {criterion.text}
+                </p>
+              </article>
+            </SlideReveal>
           ))}
         </div>
       </div>

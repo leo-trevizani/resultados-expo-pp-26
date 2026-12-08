@@ -1,11 +1,11 @@
 import {
   Award,
   GraduationCap,
-  Medal,
   Ticket,
   Trophy,
   type LucideIcon,
 } from 'lucide-react';
+import { SlideReveal } from './SlideReveal';
 
 export interface WinnersPrizesSlideProps {
   logos: {
@@ -15,6 +15,7 @@ export interface WinnersPrizesSlideProps {
     retina: string;
   };
   gutLogoSrc: string;
+  entered?: boolean;
 }
 
 interface PrizeItem {
@@ -28,7 +29,6 @@ interface WinnerPrizeEntry {
   agency: string;
   logoBgClass: string;
   accent: 'orange' | 'purple' | 'neutral';
-  featured?: boolean;
   Icon: LucideIcon;
   prizes: readonly PrizeItem[];
 }
@@ -40,7 +40,6 @@ const WINNERS_PRIZES: readonly WinnerPrizeEntry[] = [
     agency: 'Blend',
     logoBgClass: 'bg-white',
     accent: 'orange',
-    featured: true,
     Icon: Trophy,
     prizes: [
       { label: 'Vale de R$ 50', kind: 'voucher' },
@@ -53,7 +52,7 @@ const WINNERS_PRIZES: readonly WinnerPrizeEntry[] = [
     agency: 'Memise',
     logoBgClass: 'bg-white',
     accent: 'purple',
-    Icon: Medal,
+    Icon: Award,
     prizes: [
       { label: 'Vale de R$ 30', kind: 'voucher' },
       { label: 'Visita à GUT by Globant', kind: 'visit' },
@@ -82,17 +81,14 @@ const WINNERS_PRIZES: readonly WinnerPrizeEntry[] = [
 export function WinnersPrizesSlide({
   logos,
   gutLogoSrc,
+  entered = true,
 }: WinnersPrizesSlideProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {WINNERS_PRIZES.map((winner) => {
+      {WINNERS_PRIZES.map((winner, index) => {
         const CategoryIcon = winner.Icon;
         const isOrange = winner.accent === 'orange';
         const isPurple = winner.accent === 'purple';
-
-        const cardClass = winner.featured
-          ? 'border-[#F27D26]/55 bg-gradient-to-b from-[#F27D26]/14 via-[#221E30]/75 to-[#0F0A1F]/95 shadow-[0_24px_60px_-18px_rgba(242,125,38,0.22)]'
-          : `expo-card ${isPurple ? 'expo-card-purple' : ''}`;
 
         const labelColorClass = isOrange
           ? 'text-[#F27D26]'
@@ -101,10 +97,13 @@ export function WinnersPrizesSlide({
             : 'text-[#D4CEE3]';
 
         return (
-          <article
+          <SlideReveal
             key={winner.id}
-            className={`flex flex-col rounded-[18px] border p-5 ${cardClass}`}
+            active={entered}
+            step={index + 1}
+            className="h-full"
           >
+            <article className="expo-card flex h-full flex-col rounded-[18px] p-5">
             <div className="flex items-center gap-2">
               <CategoryIcon
                 aria-hidden="true"
@@ -165,7 +164,8 @@ export function WinnersPrizesSlide({
                 </ul>
               </div>
             </div>
-          </article>
+            </article>
+          </SlideReveal>
         );
       })}
     </div>

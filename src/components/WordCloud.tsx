@@ -281,11 +281,25 @@ function getLabelColorClasses(tone: WordCloudTerm['tone'], weight: number): stri
   return 'text-[#9B93B2]';
 }
 
+import { getRevealClass } from './SlideReveal';
+
 interface WordCloudProps {
   terms?: readonly WordCloudTerm[];
+  entered?: boolean;
 }
 
-export function WordCloud({ terms = STAND_HIGHLIGHT_CLOUD_TERMS }: WordCloudProps) {
+const BAND_REVEAL_STEP: Record<1 | 2 | 3 | 4 | 5, number> = {
+  3: 1,
+  2: 2,
+  4: 2,
+  1: 3,
+  5: 3,
+};
+
+export function WordCloud({
+  terms = STAND_HIGHLIGHT_CLOUD_TERMS,
+  entered = true,
+}: WordCloudProps) {
   const bands: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
 
   return (
@@ -311,7 +325,7 @@ export function WordCloud({ terms = STAND_HIGHLIGHT_CLOUD_TERMS }: WordCloudProp
         return (
           <div
             key={band}
-            className={`relative z-10 flex w-full ${maxWidthClass} flex-wrap items-baseline justify-center gap-x-5 gap-y-2 sm:gap-x-8 sm:gap-y-3`}
+            className={`relative z-10 flex w-full ${maxWidthClass} flex-wrap items-baseline justify-center gap-x-5 gap-y-2 sm:gap-x-8 sm:gap-y-3 ${getRevealClass(entered, BAND_REVEAL_STEP[band])}`}
           >
             {bandTerms.map((term) => (
               <div
