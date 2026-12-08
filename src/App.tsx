@@ -1,16 +1,14 @@
 import { Rocket } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AcademicAwardSlide } from './components/AcademicAwardSlide';
+import { AgencyPodiumRanking } from './components/AgencyPodiumRanking';
 import DriftWall, { type DriftWallItem } from './components/DriftWall';
-import { EventTimeline } from './components/EventTimeline';
 import { MetricCard } from './components/MetricCard';
 import OrbitImages, { type OrbitImageInput } from './components/OrbitImages';
 import { SkillEvolutionChart } from './components/SkillEvolutionChart';
+import { WinnersPrizesSlide } from './components/WinnersPrizesSlide';
 import { WordCloud } from './components/WordCloud';
-import {
-  BIG_NUMBERS,
-  FUN_NUMBERS,
-  PARTICIPANT_PATTERNS,
-} from './data/expoData';
+import { BIG_NUMBERS } from './data/expoData';
 
 interface SlideMeta {
   id: string;
@@ -20,14 +18,16 @@ interface SlideMeta {
 
 const SLIDES: readonly SlideMeta[] = [
   { id: 'slide-capa', numberLabel: '01', navLabel: 'Capa' },
-  { id: 'slide-orbita', numberLabel: '02', navLabel: 'Agências' },
-  { id: 'slide-galeria', numberLabel: '03', navLabel: 'Galeria' },
-  { id: 'slide-metricas', numberLabel: '04', navLabel: 'Métricas' },
-  { id: 'slide-cronologia', numberLabel: '05', navLabel: 'Cronologia' },
-  { id: 'slide-rush', numberLabel: '06', navLabel: 'Rush' },
-  { id: 'slide-agencias', numberLabel: '07', navLabel: 'Destaques e Perfis' },
-  { id: 'slide-destaque', numberLabel: '08', navLabel: 'Maior Destaque' },
-  { id: 'slide-evolucao', numberLabel: '09', navLabel: 'Evolução' },
+  { id: 'slide-dinamica', numberLabel: '02', navLabel: 'Dinâmica' },
+  { id: 'slide-orbita', numberLabel: '03', navLabel: 'Agências' },
+  { id: 'slide-galeria', numberLabel: '04', navLabel: 'Galeria' },
+  { id: 'slide-metricas', numberLabel: '05', navLabel: 'Métricas' },
+  { id: 'slide-destaque', numberLabel: '06', navLabel: 'Maior Destaque' },
+  { id: 'slide-evolucao', numberLabel: '07', navLabel: 'Evolução' },
+  { id: 'slide-ranking', numberLabel: '08', navLabel: 'Ranking' },
+  { id: 'slide-premio-academico', numberLabel: '09', navLabel: 'Escolha Acadêmica' },
+  { id: 'slide-premiacao', numberLabel: '10', navLabel: 'Premiação' },
+  { id: 'slide-encerramento', numberLabel: '11', navLabel: 'Encerramento' },
 ];
 
 const GALLERY_IMAGE_MODULES = import.meta.glob<string>(
@@ -59,41 +59,31 @@ const AGENCY_ORBIT_IMAGES: OrbitImageInput[] = [
   { src: publicAsset('assets/aistudio/ethos_0a54f021.png'), alt: 'Agência Ethos', bgColor: '#FFFFFF' },
 ];
 
+const EVENT_DYNAMICS_SCREENS = [
+  {
+    src: publicAsset('assets/aistudio/iPhone_18_Pro_-_1_56a7c7b5.png'),
+    alt: 'Carteira Digital — Saldo inicial de 1.000 créditos e botão Escanear QR Code',
+  },
+  {
+    src: publicAsset('assets/aistudio/iPhone_18_Pro_-_2_85ee3e8a.png'),
+    alt: 'Tela de investimento em Agência com teto de 900 créditos e confirmação de apoio',
+  },
+  {
+    src: publicAsset('assets/aistudio/iPhone_18_Pro_-_3_ea57cd67.png'),
+    alt: 'Tela de confirmação Apoio Enviado com comprovante autenticado',
+  },
+] as const;
+
+const RANKING_SLIDE_INDEX = SLIDES.findIndex((s) => s.id === 'slide-ranking');
+const ACADEMIC_AWARD_SLIDE_INDEX = SLIDES.findIndex(
+  (s) => s.id === 'slide-premio-academico',
+);
+
 export default function App() {
   const deckRef = useRef<HTMLDivElement>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-
-  const rushMetric = useMemo(
-    () => FUN_NUMBERS.find((m) => m.id === 'rush-hour')!,
-    [],
-  );
-  const marathonMetric = useMemo(
-    () => FUN_NUMBERS.find((m) => m.id === 'marathon')!,
-    [],
-  );
-  const volumeMetric = useMemo(
-    () => FUN_NUMBERS.find((m) => m.id === 'volume-champion')!,
-    [],
-  );
-  const earlyBirdMetric = useMemo(
-    () => FUN_NUMBERS.find((m) => m.id === 'early-bird')!,
-    [],
-  );
-  const nightFlightMetric = useMemo(
-    () => FUN_NUMBERS.find((m) => m.id === 'night-flight')!,
-    [],
-  );
-  const highestTicketMetric = useMemo(() => {
-    const metric = FUN_NUMBERS.find((m) => m.id === 'highest-avg-ticket')!;
-    return {
-      ...metric,
-      value: metric.value.replace(/\s*créditos$/i, ''),
-    };
-  }, []);
-  const avgTicketMetric = useMemo(
-    () => BIG_NUMBERS.find((m) => m.id === 'avg-ticket')!,
-    [],
-  );
+  const [rankingRevealStep, setRankingRevealStep] = useState(0);
+  const [academicWinnerRevealed, setAcademicWinnerRevealed] = useState(false);
 
   const scrollToSlide = useCallback((index: number) => {
     const clamped = Math.max(0, Math.min(SLIDES.length - 1, index));
@@ -144,6 +134,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (activeSlideIndex !== RANKING_SLIDE_INDEX) {
+      setRankingRevealStep(0);
+    }
+    if (activeSlideIndex !== ACADEMIC_AWARD_SLIDE_INDEX) {
+      setAcademicWinnerRevealed(false);
+    }
+  }, [activeSlideIndex]);
+
+  useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (
@@ -161,6 +160,17 @@ export default function App() {
         event.key === 'ArrowRight'
       ) {
         event.preventDefault();
+        if (activeSlideIndex === RANKING_SLIDE_INDEX && rankingRevealStep < 3) {
+          setRankingRevealStep((prev) => Math.min(3, prev + 1));
+          return;
+        }
+        if (
+          activeSlideIndex === ACADEMIC_AWARD_SLIDE_INDEX &&
+          !academicWinnerRevealed
+        ) {
+          setAcademicWinnerRevealed(true);
+          return;
+        }
         scrollToSlide(activeSlideIndex + 1);
       } else if (
         event.key === 'ArrowUp' ||
@@ -168,6 +178,17 @@ export default function App() {
         event.key === 'ArrowLeft'
       ) {
         event.preventDefault();
+        if (activeSlideIndex === RANKING_SLIDE_INDEX && rankingRevealStep > 0) {
+          setRankingRevealStep((prev) => Math.max(0, prev - 1));
+          return;
+        }
+        if (
+          activeSlideIndex === ACADEMIC_AWARD_SLIDE_INDEX &&
+          academicWinnerRevealed
+        ) {
+          setAcademicWinnerRevealed(false);
+          return;
+        }
         scrollToSlide(activeSlideIndex - 1);
       } else if (event.key === 'Home') {
         event.preventDefault();
@@ -180,7 +201,12 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeSlideIndex, scrollToSlide]);
+  }, [
+    activeSlideIndex,
+    rankingRevealStep,
+    academicWinnerRevealed,
+    scrollToSlide,
+  ]);
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#0F0A1F] text-white">
@@ -260,10 +286,35 @@ export default function App() {
           </footer>
         </section>
 
-        {/* SLIDE 02: Órbita das Agências ao redor da Expo PP */}
+        {/* SLIDE 02: Dinâmica do Evento (Telas do App) */}
+        <section
+          id="slide-dinamica"
+          aria-label="Slide 2: Aplicativo Expo PP 26"
+          className="expo-slide expo-slide-ambient-purple relative flex h-dvh min-h-dvh w-full flex-col justify-end gap-8 overflow-hidden px-4 pt-10 pb-0 sm:gap-10 sm:px-8 lg:px-14"
+        >
+          <div className="mx-auto w-full max-w-[1160px] text-center">
+            <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+              Aplicativo Expo PP 26
+            </h2>
+          </div>
+
+          <div className="mx-auto -mb-10 flex w-full max-w-[1200px] items-end justify-center gap-3 sm:gap-6 lg:gap-10">
+            {EVENT_DYNAMICS_SCREENS.map((screen) => (
+              <img
+                key={screen.src}
+                src={screen.src}
+                alt={screen.alt}
+                draggable={false}
+                className="h-auto max-h-[76dvh] min-w-0 w-auto max-w-[31%] select-none object-contain"
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* SLIDE 03: Órbita das Agências ao redor da Expo PP */}
         <section
           id="slide-orbita"
-          aria-label="Slide 2: Agências participantes ao redor da Expo PP"
+          aria-label="Slide 3: Agências participantes ao redor da Expo PP"
           className="expo-slide expo-slide-ambient-orange flex min-h-dvh w-full flex-col items-center justify-center px-4 py-8 sm:px-8 sm:py-12 lg:h-dvh lg:px-14"
         >
           <div className="mx-auto flex w-full max-w-[1160px] flex-col items-center">
@@ -306,10 +357,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* SLIDE 03: Galeria 3D (DriftWall) */}
+        {/* SLIDE 04: Galeria 3D (DriftWall) */}
         <section
           id="slide-galeria"
-          aria-label="Slide 3: Galeria de momentos da Expo PP"
+          aria-label="Slide 4: Galeria de momentos da Expo PP"
           className="expo-slide expo-slide-ambient-purple relative h-dvh min-h-dvh w-screen overflow-hidden p-0"
         >
           <div className="h-full w-screen">
@@ -337,10 +388,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* SLIDE 04: Principais Métricas (Big Numbers) */}
+        {/* SLIDE 05: Principais Métricas (Big Numbers) */}
         <section
           id="slide-metricas"
-          aria-label="Slide 4: Principais Métricas"
+          aria-label="Slide 5: Principais Métricas"
           className="expo-slide expo-slide-ambient-orange flex min-h-dvh w-full flex-col justify-center px-4 py-16 sm:px-8 lg:h-dvh lg:px-14"
         >
           <div className="mx-auto w-full max-w-[1160px]">
@@ -367,104 +418,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* SLIDE 05: Linha do Tempo da Noite */}
-        <section
-          id="slide-cronologia"
-          aria-label="Slide 5: Linha do Tempo da Noite"
-          className="expo-slide expo-slide-ambient-purple flex min-h-dvh w-full flex-col justify-center px-4 py-16 sm:px-8 lg:h-dvh lg:px-14"
-        >
-          <div className="mx-auto w-full max-w-[1160px]">
-            <div className="mb-6">
-              <h2 className="expo-display-heading text-[28px] sm:text-[38px] text-white">
-                183 minutos de movimentação contínua
-              </h2>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <EventTimeline />
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <MetricCard metric={earlyBirdMetric} variant="tile" />
-                <MetricCard metric={nightFlightMetric} variant="tile" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SLIDE 06: O Momento de Pico (Horário de Rush) */}
-        <section
-          id="slide-rush"
-          aria-label="Slide 6: Horário de Rush e Curva de Transações"
-          className="expo-slide expo-slide-ambient-orange flex min-h-dvh w-full flex-col justify-center px-4 py-16 sm:px-8 lg:h-dvh lg:px-14"
-        >
-          <div className="mx-auto w-full max-w-[1160px]">
-            <div className="mb-6">
-              <h2 className="expo-display-heading text-[28px] sm:text-[38px] text-white">
-                Horário de Rush: 10 transações no mesmo minuto
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-              <div className="expo-card flex flex-col justify-center rounded-[16px] p-6 lg:col-span-4">
-                <p className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.6px] text-[#F27D26]">
-                  Minuto mais caótico
-                </p>
-                <p className="font-display mt-2 text-[58px] font-bold leading-none tracking-[-0.03em] tabular-nums text-white sm:text-[72px]">
-                  20h57
-                </p>
-                <p className="font-mono-tech mt-2 text-[12px] font-bold uppercase tracking-[0.5px] text-[#D4CEE3]">
-                  10 operações simultâneas
-                </p>
-                <p className="mt-4 text-[14px] leading-[1.6] text-[#D4CEE3]">
-                  A curva ganhou tração após as 20h15 e atingiu seu ápice entre{' '}
-                  <span className="font-mono-tech font-bold text-white">20h45 e 20h59</span>,
-                  concentrando{' '}
-                  <span className="font-mono-tech font-bold text-[#F27D26]">52 operações</span>{' '}
-                  (19,3% de todo o evento) em apenas 15 minutos.
-                </p>
-              </div>
-
-              <div className="lg:col-span-8">
-                <MetricCard
-                  metric={rushMetric}
-                  variant="kpi"
-                  className="h-full"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SLIDE 07: Destaques de Agências, Ticket Médio e Comportamento */}
-        <section
-          id="slide-agencias"
-          aria-label="Slide 7: Destaques e Perfis Comportamentais"
-          className="expo-slide expo-slide-ambient-purple flex min-h-dvh w-full flex-col justify-center px-4 py-16 sm:px-8 lg:h-dvh lg:px-14"
-        >
-          <div className="mx-auto w-full max-w-[1160px]">
-            <div className="mb-6">
-              <h2 className="expo-display-heading text-[28px] sm:text-[38px] text-white">
-                Destaques das agências e perfis de circulação
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <MetricCard metric={marathonMetric} variant="kpi" hideCharts />
-              <MetricCard metric={highestTicketMetric} variant="kpi" hideCharts stackUnit />
-              <MetricCard metric={avgTicketMetric} variant="kpi" stackUnit />
-              <MetricCard metric={volumeMetric} variant="kpi" hideCharts />
-              {PARTICIPANT_PATTERNS.map((metric) => (
-                <MetricCard key={metric.id} metric={metric} variant="kpi" />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SLIDE 08: Nuvem de Palavras — Estande com Maior Destaque */}
+        {/* SLIDE 06: Nuvem de Palavras — Estande com Maior Destaque */}
         <section
           id="slide-destaque"
-          aria-label="Slide 8: Qual estande teve maior destaque na sua opinião?"
-          className="expo-slide expo-slide-ambient-orange flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
+          aria-label="Slide 6: Qual estande teve maior destaque na sua opinião?"
+          className="expo-slide expo-slide-ambient-purple flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-5 text-center sm:mb-7">
@@ -477,11 +435,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* SLIDE 09: Evolução Pareada de Segurança nas Habilidades */}
+        {/* SLIDE 07: Evolução Pareada de Segurança nas Habilidades */}
         <section
           id="slide-evolucao"
-          aria-label="Slide 9: Evolução da segurança dos alunos nas habilidades"
-          className="expo-slide expo-slide-ambient-purple flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
+          aria-label="Slide 7: Evolução da segurança dos alunos nas habilidades"
+          className="expo-slide expo-slide-ambient-orange flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
         >
           <div className="mx-auto w-full max-w-[1160px]">
             <div className="mb-6">
@@ -492,6 +450,100 @@ export default function App() {
 
             <SkillEvolutionChart />
           </div>
+        </section>
+
+        {/* SLIDE 08: Ranking Final das Agências (Pódio) */}
+        <section
+          id="slide-ranking"
+          aria-label="Slide 8: Ranking das Agências por Créditos Acumulados"
+          className="expo-slide expo-slide-ambient-purple flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
+        >
+          <div className="mx-auto w-full max-w-[1160px]">
+            <div className="mb-7 text-center sm:mb-9">
+              <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+                Ranking das agências
+              </h2>
+            </div>
+
+            <AgencyPodiumRanking revealStep={rankingRevealStep} />
+          </div>
+        </section>
+
+        {/* SLIDE 09: Prêmio Escolha Acadêmica (Retina) */}
+        <section
+          id="slide-premio-academico"
+          aria-label="Slide 9: Prêmio Escolha Acadêmica — Retina"
+          className="expo-slide expo-slide-ambient-orange flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
+        >
+          <div className="mx-auto w-full max-w-[1160px]">
+            <div className="mb-7 sm:mb-9">
+              <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+                Prêmio Escolha Acadêmica
+              </h2>
+            </div>
+
+            <AcademicAwardSlide
+              logoSrc={publicAsset('assets/aistudio/retina_5bf357d6.png')}
+              winnerRevealed={academicWinnerRevealed}
+            />
+          </div>
+        </section>
+
+        {/* SLIDE 10: Premiação dos Ganhadores */}
+        <section
+          id="slide-premiacao"
+          aria-label="Slide 10: Premiação dos Ganhadores"
+          className="expo-slide expo-slide-ambient-purple flex min-h-dvh w-full flex-col justify-center px-4 py-12 sm:px-8 lg:h-dvh lg:px-14"
+        >
+          <div className="mx-auto w-full max-w-[1160px]">
+            <div className="mb-7 sm:mb-9">
+              <h2 className="expo-display-heading text-[28px] text-white sm:text-[38px]">
+                Premiação dos ganhadores
+              </h2>
+            </div>
+
+            <WinnersPrizesSlide
+              logos={{
+                blend: publicAsset('assets/aistudio/blend_cfc1748e.png'),
+                memise: publicAsset('assets/aistudio/memise_18bad15e.png'),
+                beehive: publicAsset('assets/aistudio/beehive_2da22d39.png'),
+                retina: publicAsset('assets/aistudio/retina_5bf357d6.png'),
+              }}
+              gutLogoSrc={publicAsset('assets/aistudio/image_8e5c246b.png')}
+            />
+          </div>
+        </section>
+
+        {/* SLIDE 11: Encerramento */}
+        <section
+          id="slide-encerramento"
+          aria-label="Slide 11: Encerramento Expo PP"
+          className="expo-slide expo-slide-cover-bg relative flex min-h-dvh w-full flex-col justify-between px-4 pt-12 pb-5 sm:px-8 lg:h-dvh lg:px-14"
+        >
+          <div className="z-10 my-auto flex flex-col items-center justify-center gap-8 py-6 text-center sm:gap-10">
+            <img
+              src={publicAsset('assets/aistudio/image_f7f0da98.png')}
+              alt="Logo Expo PP"
+              draggable={false}
+              className="h-14 w-auto select-none object-contain drop-shadow-[0_12px_32px_rgba(242,125,38,0.24)] sm:h-20"
+            />
+
+            <div className="rounded-[24px] bg-white p-4 shadow-[0_24px_60px_-12px_rgba(242,125,38,0.22)] sm:p-5">
+              <img
+                src={publicAsset('assets/aistudio/image_2537271d.png')}
+                alt="QR Code Expo PP"
+                draggable={false}
+                className="h-52 w-52 select-none object-contain sm:h-64 sm:w-64 md:h-72 md:w-72"
+              />
+            </div>
+          </div>
+
+          <footer className="z-10 mx-auto w-full max-w-[1160px] border-t border-[#251F35]/70 pt-3.5">
+            <div className="flex w-full items-center justify-between gap-4 text-[11px] text-[#9B93B2] sm:text-xs">
+              <span>Planejamento e Produção de Eventos</span>
+              <span className="shrink-0">© Leo Trevizani</span>
+            </div>
+          </footer>
         </section>
       </main>
     </div>

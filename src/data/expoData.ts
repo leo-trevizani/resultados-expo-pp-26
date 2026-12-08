@@ -463,3 +463,19 @@ export function computeSkillScaleX(
   return trackStart + ((clamped - min) / span) * trackWidth;
 }
 
+export interface AgencyCreditRank {
+  rank: 1 | 2 | 3 | 4 | 5 | 6;
+  agency: string;
+  credits: number;
+  displayCredits: string;
+}
+
+export const AGENCY_CREDITS_RANKING: readonly AgencyCreditRank[] = [
+  { rank: 1, agency: 'Blend', credits: 35070, displayCredits: '35.070' },
+  { rank: 2, agency: 'Memise', credits: 26133, displayCredits: '26.133' },
+  { rank: 3, agency: 'Beehive', credits: 21945, displayCredits: '21.945' },
+  { rank: 4, agency: 'ZeniLab', credits: 21365, displayCredits: '21.365' },
+  { rank: 5, agency: 'Retina', credits: 8867, displayCredits: '8.867' },
+  { rank: 6, agency: 'Ethos', credits: 3800, displayCredits: '3.800' },
+];
+

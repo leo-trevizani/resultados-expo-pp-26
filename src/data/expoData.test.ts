@@ -158,3 +158,19 @@ test('paired skill evolution dataset contains 8 skills ordered from highest delt
   assert.equal(computeSkillScaleX(SKILL_SCALE_MIN, 40, 540), 40);
   assert.equal(computeSkillScaleX(SKILL_SCALE_MAX, 40, 540), 580);
 });
+
+test('agency credits ranking reflects CSV totals in descending order', async () => {
+  const { AGENCY_CREDITS_RANKING } = await import('./expoData');
+  assert.equal(AGENCY_CREDITS_RANKING.length, 6);
+  assert.deepEqual(
+    AGENCY_CREDITS_RANKING.map((item) => item.agency),
+    ['Blend', 'Memise', 'Beehive', 'ZeniLab', 'Retina', 'Ethos'],
+  );
+  const sum = AGENCY_CREDITS_RANKING.reduce((acc, item) => acc + item.credits, 0);
+  assert.equal(sum, 117180);
+  for (let i = 1; i < AGENCY_CREDITS_RANKING.length; i += 1) {
+    assert.ok(
+      AGENCY_CREDITS_RANKING[i - 1].credits >= AGENCY_CREDITS_RANKING[i].credits,
+    );
+  }
+});
