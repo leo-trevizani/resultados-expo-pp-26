@@ -33,7 +33,7 @@ test('contains exact 3 sections and 14 metrics', () => {
 
 test('all requested values reflect the updated transaction report', () => {
   const byId = Object.fromEntries(ALL_METRICS.map((m) => [m.id, m]));
-  assert.equal(byId['total-credits'].value, '117.180');
+  assert.equal(byId['total-credits'].value, '+117M');
   assert.equal(byId['unique-participants'].value, '161');
   assert.equal(byId['tx-per-minute'].value, '1,47');
   assert.equal(byId['total-transactions'].value, '269');

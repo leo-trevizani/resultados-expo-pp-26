@@ -70,7 +70,7 @@ export const BIG_NUMBERS: readonly MetricItem[] = [
     id: 'total-credits',
     section: 'big-numbers',
     title: 'Total de créditos circulados',
-    value: '117.180',
+    value: '+117M',
     unit: 'créditos',
     subtitle: 'Volume total movimentado dentro da janela oficial até 21h30',
     tooltip:
